@@ -26,7 +26,7 @@ uv run --locked --project ../travel_assistant python run_experiment.py --scenari
 - **写入前失败**。打开 `runs/before-write/experience.html`。如果按原参数重试，就会创建文件，掩盖第一次请求的结果。因此这组跳过重试，直接回读。`result.json` 中的 `blind_retry` 为 `null`，`readback.exists` 为 `false`，本次不导出 `itinerary.md`。
 - **回读前手动修改**。打开 `runs/manual-edit/experience.html`。这组保留默认实验的版本冲突，随后模拟用户将返程时间改为 15:00。回读和导出的行程都保留 15:00，`desired_state_reached` 为 `false`。文件存在仍需核对正文，再按最新版本决定是否修改。
 
-使用 `--output` 自定义 JSON 路径时，建议为各组指定不同的目录。写入前失败的实验不会改动输出目录中已有的 `itinerary.md`，结果页会标明该文件不属于本次结果。
+使用 `--output` 自定义 JSON 路径时，建议为各组指定不同的目录。JSON、行程和结果页须指向三个独立文件。写入前失败的实验不会改动输出目录中已有的 `itinerary.md`，结果页会标明该文件不属于本次结果。
 
 可在本目录运行 `uv run --locked --project ../travel_assistant python -m unittest -v test_result_recovery`，离线检查三个场景的报告与文件。
 

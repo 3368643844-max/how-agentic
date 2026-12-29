@@ -28,6 +28,8 @@ uv run --locked --project ../travel_assistant python run_experiment.py --scenari
 
 打开 `runs/omit-return/experience.html`，对比重新读取时的要求和保存后的正文。两组使用的版本号都有效，保存也都成功了，但对照组丢失了 16:00 前返程的要求。版本校验只能确认修改依据未过期，不能保证新正文保留了全部要求。默认实验的结果仍在原目录。
 
+自定义 `--output` 时，请为 JSON 指定独立的文件。它不能与行程或结果页指向同一文件，即使文件名不同。
+
 可运行 `uv run --locked --project ../travel_assistant python -m unittest -v test_validation_update` 离线核对两组结果。
 
 ## 接回助手

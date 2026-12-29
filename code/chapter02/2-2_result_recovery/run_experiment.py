@@ -7,7 +7,7 @@ import tempfile
 
 APP = Path(__file__).resolve().parents[1] / "travel_assistant"
 sys.path.insert(0, str(APP))
-from experience_report import write_report
+from experience_report import valid_result_path, write_report
 from registry import ToolRegistry
 from plan_tools import register_plan_tools
 
@@ -21,7 +21,7 @@ def main():
     if args.output is None:
         folder = Path(".") if args.scenario == "lost-reply" else Path("runs") / args.scenario
         args.output = folder / "result.json"
-    if args.output.name.lower() in {"itinerary.md", "experience.html"}:
+    if not valid_result_path(args.output):
         parser.error("--output 请为 JSON 结果指定独立的文件名。")
     with tempfile.TemporaryDirectory() as directory:
         registry = ToolRegistry()

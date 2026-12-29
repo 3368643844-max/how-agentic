@@ -13,15 +13,18 @@ SCRIPT = Path(__file__).with_name("run_experiment.py").resolve()
 class ValidationUpdateTests(unittest.TestCase):
     def test_output_does_not_overwrite_the_other_artifacts(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for name in ("itinerary.md", "experience.html"):
+        plan = root / "itinerary.md"
+        page = root / "experience.html"
+        for name in ("itinerary.md", "experience.html", "ITINERARY.MD..", "experience.html "):
             with self.subTest(name=name):
-                existing = root / name
-                existing.write_bytes(b"previous result")
+                plan.write_bytes(b"previous plan")
+                page.write_bytes(b"previous page")
                 run = subprocess.run([sys.executable, "-B", "-X", "utf8", str(SCRIPT),
                                       "--scenario", "omit-return", "--output", name],
                                      cwd=root, capture_output=True)
                 self.assertEqual(run.returncode, 2)
-                self.assertEqual(existing.read_bytes(), b"previous result")
+                self.assertEqual(plan.read_bytes(), b"previous plan")
+                self.assertEqual(page.read_bytes(), b"previous page")
 
     def test_only_the_last_revision_changes(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

@@ -69,9 +69,30 @@ class ResultRecoveryTests(unittest.TestCase):
         for text in (run.stdout, (root / "experience.html").read_text(encoding="utf-8")):
             self.assertIn("不属于本次结果", text)
         self.assertEqual(old.read_bytes(), b"previous itinerary")
-        collision = subprocess.run([*command, old.name], cwd=root, capture_output=True)
-        self.assertNotEqual(collision.returncode, 0)
+        page = root / "experience.html"
+        previous = page.read_bytes()
+        for name in (old.name, "itinerary.md.", "Itinerary.md ", "experience.html. "):
+            with self.subTest(name=name):
+                collision = subprocess.run([*command, name], cwd=root, capture_output=True)
+                self.assertEqual(collision.returncode, 2)
+                self.assertIn(b"--output", collision.stderr)
+                self.assertEqual(old.read_bytes(), b"previous itinerary")
+                self.assertEqual(page.read_bytes(), previous)
+
+    def test_output_link_to_existing_plan_is_rejected_before_export(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        old = root / "itinerary.md"
+        old.write_bytes(b"previous itinerary")
+        try:
+            (root / "report.json").hardlink_to(old)
+        except OSError as exc:
+            self.skipTest(f"Hard links unavailable: {exc}")
+        run = subprocess.run([sys.executable, "-B", "-X", "utf8", str(SCRIPT),
+                              "--scenario", "before-write", "--output", "report.json"],
+                             cwd=root, capture_output=True)
+        self.assertEqual(run.returncode, 2)
         self.assertEqual(old.read_bytes(), b"previous itinerary")
+        self.assertFalse((root / "experience.html").exists())
 
 
 if __name__ == "__main__":
