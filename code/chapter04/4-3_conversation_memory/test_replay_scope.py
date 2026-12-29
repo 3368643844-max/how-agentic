@@ -38,6 +38,17 @@ class ReplayScopeTests(unittest.TestCase):
             self.assertIn("--memory-path", error)
             self.assertEqual(self.path.read_bytes(), before)
 
+    def test_replay_checks_table_name_like_sqlite_does(self):
+        confirm(self.path, "reader", "hangzhou", "walk_km_per_day", 7, "测试", 0)
+        with database(self.path) as db:
+            db.execute("ALTER TABLE preferences RENAME TO old_table")
+            db.execute("ALTER TABLE old_table RENAME TO Preferences")
+        before = self.path.read_bytes()
+        args = ["--replay", "--memory-path", str(self.path)]
+        self.assertEqual(self.launch(*args)[0], 2)
+        self.assertEqual(self.launch(*args, "--user", "Reader")[0], 0)
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_only_replay_in_the_same_scope_is_blocked(self):
         confirm(self.path, "u", "trip", "budget_yuan", 80, "测试", 0,
                 valid_from="2999-01-01T00:00:00+00:00")

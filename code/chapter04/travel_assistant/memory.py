@@ -33,7 +33,9 @@ def has_preference_history(path, user_id, task_id):
     if not path.is_file():
         return False
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='preferences'").fetchone():
+        # SQLite 查找表名时忽略 ASCII 大小写，sqlite_master.name 的普通比较却区分大小写。
+        if not db.execute("""SELECT 1 FROM sqlite_master
+                             WHERE type='table' AND name='preferences' COLLATE NOCASE""").fetchone():
             return False
         return db.execute("SELECT 1 FROM preferences WHERE user_id=? AND task_id=? LIMIT 1",
                           (user_id, task_id)).fetchone() is not None
